@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NORMAN — Handmade Knives, Axes & Swords</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: {
+            DEFAULT: '#121212',
+            soft: '#1C1C1E',
+            card: 'rgba(28,28,30,0.6)'
+          },
+          gold: {
+            DEFAULT: '#D4AF37',
+            dark: '#C5A059'
+          }
+        },
+        fontFamily: {
+          display: ['"Cormorant Garamond"', 'serif'],
+          sans: ['"Inter"', 'sans-serif']
+        },
+        borderRadius: {
+          'xl2': '1.25rem'
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-bg text-gray-100 font-sans min-h-screen overflow-x-hidden">
+
+  <!-- Telegram channel banner -->
+  <div id="channelBanner" class="mx-4 mt-4 rounded-2xl overflow-hidden border border-gold/25 bg-gradient-to-r from-[#1c1c1e] to-[#241f12] px-4 py-3 flex items-center gap-3">
+    <div class="text-2xl leading-none">🗡</div>
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-semibold text-gold leading-tight">Канал мастеров NORMAN</p>
+      <p class="text-xs text-gray-400 leading-tight mt-0.5">Процессы ковки, обзоры и эксклюзивы</p>
+    </div>
+    <button id="channelSubBtn" class="shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg text-xs font-semibold active:scale-95 transition">
+      Подписаться
+    </button>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-bg/80 backdrop-blur-md border-b border-white/5 px-4 pt-4 pb-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="font-display text-2xl font-700 tracking-wide text-gold leading-none">NORMAN</h1>
+        <p class="text-[11px] text-gray-400 tracking-widest uppercase mt-0.5">Handmade Steel</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="profileBtn" class="relative w-11 h-11 rounded-full bg-bg-card border border-gold/20 flex items-center justify-center active:scale-95 transition">
+          <span class="text-lg">👤</span>
+        </button>
+        <button id="wishlistBtn" class="relative w-11 h-11 rounded-full bg-bg-card border border-gold/20 flex items-center justify-center active:scale-95 transition">
+          <span class="text-lg">❤️</span>
+          <span id="wishlistCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+        </button>
+        <button id="cartBtn" class="relative w-11 h-11 rounded-full bg-bg-card border border-gold/20 flex items-center justify-center active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 6h18l-1.5 12.5a2 2 0 0 1-2 1.5H6.5a2 2 0 0 1-2-1.5L3 6Z"/>
+            <path d="M8 6V5a4 4 0 0 1 8 0v1"/>
+          </svg>
+          <span id="cartCount" class="absolute -top-1 -right-1 bg-gold text-bg text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Product grid -->
+  <main class="px-4 py-5">
+    <h2 class="font-display text-xl font-semibold text-gold tracking-wide mb-3">Каталог изделий</h2>
+    <div id="productGrid" class="grid grid-cols-2 gap-3">
+      <!-- product cards injected by JS -->
+    </div>
+  </main>
+
+  <!-- Toast notifications (кастомные золотые уведомления) -->
+  <div id="toastContainer"></div>
+
+  <!-- Product detail sheet -->
+  <div id="productSheet" class="fixed inset-0 z-40 hidden">
+    <div id="sheetOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="sheetContent" class="absolute bottom-0 left-0 right-0 max-h-[88vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- Lightbox (полноэкранный просмотр фото) -->
+  <div id="lightbox" class="fixed inset-0 z-[70] hidden bg-black/95 backdrop-blur-md items-center justify-center">
+    <button id="lightboxClose" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white text-xl flex items-center justify-center active:scale-95 transition">✕</button>
+    <img id="lightboxImg" src="" class="max-w-full max-h-[85vh] object-contain rounded-lg" />
+  </div>
+
+  <!-- Cart modal (полноценная корзина) -->
+  <div id="cartSheet" class="fixed inset-0 z-50 hidden">
+    <div id="cartOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="cartContent" class="absolute bottom-0 left-0 right-0 max-h-[92vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <div class="sheet-handle"></div>
+      <div class="p-5">
+        <h2 class="font-display text-2xl font-semibold text-gold mb-4">Корзина</h2>
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <div id="cartEmptyState" class="hidden text-center py-10">
+          <p class="text-4xl mb-3">🛒</p>
+          <p class="text-gray-400 text-sm mb-5">Ваша корзина пуста</p>
+          <button id="backToCatalogBtn" class="px-5 py-3 rounded-xl bg-white/5 border border-gold/30 text-gold text-sm font-medium">Вернуться в каталог</button>
+        </div>
+
+        <div id="cartFooter">
+          <div class="flex gap-2 mt-4">
+            <input id="promoInput" type="text" placeholder="Промокод" class="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm focus:outline-none focus:border-gold/50 uppercase" />
+            <button id="promoApplyBtn" class="btn-glow px-4 py-3 rounded-xl bg-white/5 border border-gold/30 text-gold text-sm font-medium">Применить</button>
+          </div>
+          <p id="promoMessage" class="text-xs mt-2 hidden"></p>
+
+          <div id="cartSummary" class="text-sm text-gray-300 mt-4 space-y-1"></div>
+
+          <button id="goToCheckoutBtn" class="w-full mt-4 mb-4 py-3 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg font-semibold active:scale-[0.98] transition">
+            Перейти к оформлению
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout form sheet -->
+  <div id="checkoutSheet" class="fixed inset-0 z-50 hidden">
+    <div id="checkoutOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="checkoutContent" class="absolute bottom-0 left-0 right-0 max-h-[92vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <div class="sheet-handle"></div>
+      <div class="p-5">
+        <h2 class="font-display text-2xl font-semibold text-gold mb-4">Оформление заказа</h2>
+
+        <label class="block text-xs text-gray-400 mb-1">Ваше имя</label>
+        <input id="inputName" type="text" placeholder="Иван Иванов"
+          class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm focus:outline-none focus:border-gold/50" />
+
+        <label class="block text-xs text-gray-400 mb-1">Номер телефона</label>
+        <input id="inputPhone" type="tel" placeholder="+7 900 000-00-00"
+          class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm focus:outline-none focus:border-gold/50" />
+
+        <label class="block text-xs text-gray-400 mb-1">Комментарий к заказу (пожелания по гравировке, доставке и т.д.)</label>
+        <textarea id="inputComment" rows="2" placeholder="Например: выгравировать имя, доставка после 18:00"
+          class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm focus:outline-none focus:border-gold/50"></textarea>
+
+        <div id="checkoutSummary" class="text-sm text-gray-300 mb-4 space-y-1"></div>
+
+        <p class="text-xs text-gray-500 leading-relaxed mb-5">
+          Способ и стоимость доставки обсуждаются с менеджером после оформления.
+        </p>
+
+        <button id="submitOrderBtn" class="btn-glow w-full mb-2 py-3 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg font-semibold active:scale-[0.98] transition">
+          Оформить заказ
+        </button>
+        <button id="cancelCheckoutBtn" class="w-full mb-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-gray-300">
+          Отмена
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishlist sheet -->
+  <div id="wishlistSheet" class="fixed inset-0 z-50 hidden">
+    <div id="wishlistOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="wishlistContent" class="absolute bottom-0 left-0 right-0 max-h-[88vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <div class="sheet-handle"></div>
+      <div class="p-5">
+        <h2 class="font-display text-2xl font-semibold text-gold mb-4">Избранное</h2>
+        <div id="wishlistItemsList" class="space-y-3"></div>
+        <div id="wishlistEmptyState" class="hidden text-center py-10">
+          <p class="text-4xl mb-3">❤️</p>
+          <p class="text-gray-400 text-sm">Вы ещё ничего не добавили в избранное</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile sheet -->
+  <div id="profileSheet" class="fixed inset-0 z-50 hidden">
+    <div id="profileOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="profileContent" class="absolute bottom-0 left-0 right-0 max-h-[90vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <div class="sheet-handle"></div>
+      <div class="p-5">
+        <h2 class="font-display text-2xl font-semibold text-gold mb-1">Личный кабинет</h2>
+        <p id="profileUserName" class="text-sm text-gray-400 mb-5">—</p>
+
+        <h3 class="text-sm font-semibold text-gray-300 mb-3">Мои заказы</h3>
+        <div id="profileOrdersList" class="space-y-3"></div>
+        <div id="profileEmptyState" class="hidden text-center py-10">
+          <p class="text-4xl mb-3">📦</p>
+          <p class="text-gray-400 text-sm">У вас пока нет заказов</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order confirmation toast -->
+  <div id="orderToast" class="fixed top-4 left-4 right-4 z-[80] hidden">
+    <div class="bg-bg-soft border border-gold/30 rounded-2xl px-4 py-3 text-sm text-center shadow-xl">
+      ✅ Заказ оформлен! Подтверждение отправлено в чат с ботом.
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

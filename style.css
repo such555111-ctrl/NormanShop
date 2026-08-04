@@ -1,0 +1,311 @@
+/* ===== Base tweaks ===== */
+* { -webkit-tap-highlight-color: transparent; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+body {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(212,175,55,0.06), transparent 40%),
+    radial-gradient(circle at 80% 10%, rgba(197,160,89,0.05), transparent 35%),
+    #121212;
+}
+
+/* ===== Category tabs ===== */
+.cat-tab {
+  background: rgba(28,28,30,0.6);
+  border-color: rgba(255,255,255,0.08);
+  color: #9CA3AF;
+}
+.cat-tab.active-tab {
+  background: linear-gradient(135deg, #D4AF37, #C5A059);
+  border-color: transparent;
+  color: #121212;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(212,175,55,0.25);
+}
+
+/* ===== Admin tabs (reuses cat-tab visual language) ===== */
+.admin-tab {
+  background: rgba(28,28,30,0.6);
+  border-color: rgba(255,255,255,0.08);
+  color: #9CA3AF;
+  text-align: center;
+}
+.admin-tab.active-tab {
+  background: linear-gradient(135deg, #D4AF37, #C5A059);
+  border-color: transparent;
+  color: #121212;
+  font-weight: 600;
+}
+
+.order-status {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.order-status.new { background: rgba(59,130,246,0.15); color: #60A5FA; }
+.order-status.processing { background: rgba(234,179,8,0.15); color: #FACC15; }
+.order-status.shipped { background: rgba(168,85,247,0.15); color: #C084FC; }
+.order-status.done { background: rgba(34,197,94,0.15); color: #4ADE80; }
+.order-status.cancelled { background: rgba(239,68,68,0.15); color: #F87171; }
+
+/* Status badges (клиентский личный кабинет) */
+.status-badge {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-badge.blue { background: rgba(59,130,246,0.15); color: #60A5FA; }
+.status-badge.yellow { background: rgba(234,179,8,0.15); color: #FACC15; }
+.status-badge.purple { background: rgba(168,85,247,0.15); color: #C084FC; }
+.status-badge.green { background: rgba(34,197,94,0.15); color: #4ADE80; }
+.status-badge.red { background: rgba(239,68,68,0.15); color: #F87171; }
+
+/* ===== Product card (glassmorphism) ===== */
+.product-card {
+  background: rgba(28,28,30,0.55);
+  border: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.product-card:active {
+  transform: scale(0.97);
+  border-color: rgba(212,175,55,0.35);
+}
+.product-card .img-wrap {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(160deg, #1f1f21, #141414);
+}
+.price-badge {
+  color: #D4AF37;
+  font-weight: 600;
+}
+
+/* ===== Admin analytics stat cards ===== */
+.stat-card {
+  background: linear-gradient(160deg, rgba(28,28,30,0.85), rgba(18,18,18,0.9));
+  border: 1px solid rgba(212,175,55,0.18);
+  border-radius: 1.25rem;
+  padding: 1.1rem 1rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.stat-card .stat-label {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-card .stat-value {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #D4AF37;
+  line-height: 1.15;
+  margin-top: 0.35rem;
+  word-break: break-word;
+}
+.stat-card.wide {
+  grid-column: span 2 / span 2;
+}
+
+/* ===== Bottom sheet (премиальные iOS-шторки) ===== */
+#productSheet.open #sheetContent,
+#checkoutSheet.open #checkoutContent,
+#productFormSheet.open #productFormContent {
+  transform: translateY(0);
+}
+#sheetContent {
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+}
+
+/* Handle bar */
+.sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.15);
+  margin: 10px auto 0;
+}
+
+#cartSheet.open #cartContent,
+#wishlistSheet.open #wishlistContent,
+#profileSheet.open #profileContent {
+  transform: translateY(0);
+}
+
+/* Плавный blur/fade оверлея под шторкой */
+#sheetOverlay, #cartOverlay, #checkoutOverlay, #wishlistOverlay, #profileOverlay, #productFormOverlay {
+  opacity: 0;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition: opacity 0.3s ease, backdrop-filter 0.3s ease;
+}
+#productSheet.open #sheetOverlay,
+#cartSheet.open #cartOverlay,
+#checkoutSheet.open #checkoutOverlay,
+#wishlistSheet.open #wishlistOverlay,
+#profileSheet.open #profileOverlay,
+#productFormSheet.open #productFormOverlay {
+  opacity: 1;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ===== Lightbox ===== */
+#lightbox.flex { display: flex; }
+#lightbox { flex-direction: column; align-items: center; justify-content: center; }
+#lightboxImg { pointer-events: none; }
+
+/* ===== Product badges (яркие метки) ===== */
+.prod-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #1a1205;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  white-space: nowrap;
+}
+.prod-badge.hit {
+  background: linear-gradient(135deg, #FFD76A, #D4AF37);
+}
+.prod-badge.stock {
+  background: linear-gradient(135deg, #6EE7B7, #10B981);
+  color: #08281c;
+}
+.prod-badge.sale {
+  background: linear-gradient(135deg, #FF8A65, #E53935);
+  color: #fff;
+}
+
+/* ===== Premium gold glow (В корзину / Оформить заказ / Применить) ===== */
+.btn-glow {
+  transition: box-shadow 0.25s ease, transform 0.15s ease;
+}
+.btn-glow:hover,
+.btn-glow:focus-visible {
+  box-shadow: 0 0 15px rgba(212,175,55,0.35);
+}
+.btn-glow:active {
+  box-shadow: 0 0 20px rgba(212,175,55,0.5);
+  transform: scale(0.98);
+}
+
+/* ===== "В комплект входит" ===== */
+.included-items-block {
+  background: rgba(212,175,55,0.06);
+  border: 1px solid rgba(212,175,55,0.2);
+  border-radius: 1rem;
+  padding: 12px 14px;
+}
+
+/* ===== Custom toast (тёмно-золотые уведомления) ===== */
+#toastContainer {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  padding: 0 16px;
+}
+.custom-toast {
+  max-width: 420px;
+  width: 100%;
+  background: linear-gradient(135deg, #1c1c1e, #241f12);
+  border: 1px solid rgba(212,175,55,0.4);
+  color: #F5E7C4;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  padding: 12px 18px;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 15px rgba(212,175,55,0.2);
+  transform: translateY(-150%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+}
+.custom-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+.custom-toast.error {
+  border-color: rgba(239,68,68,0.45);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 15px rgba(239,68,68,0.15);
+}
+
+/* ===== Carousel (слайдер фото товара) ===== */
+.carousel { position: relative; width: 100%; height: 100%; }
+.carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.carousel-track.no-scrollbar::-webkit-scrollbar { display: none; }
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: center;
+  object-fit: cover;
+}
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  z-index: 5;
+  transition: transform 0.15s ease;
+}
+.carousel-arrow:active { transform: translateY(-50%) scale(0.9); }
+.carousel-arrow.prev { left: 8px; }
+.carousel-arrow.next { right: 8px; }
+.carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  z-index: 5;
+}
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.4);
+  transition: all 0.2s ease;
+}
+.carousel-dot.active {
+  background: #D4AF37;
+  width: 16px;
+}

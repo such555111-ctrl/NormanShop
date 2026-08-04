@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+aiogram
+SQLAlchemy
+pydantic
+pydantic-settings
+httpx
+python-dotenv
+python-multipart

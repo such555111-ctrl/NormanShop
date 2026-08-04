@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NORMAN — Admin</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: { DEFAULT: '#121212', soft: '#1C1C1E', card: 'rgba(28,28,30,0.6)' },
+          gold: { DEFAULT: '#D4AF37', dark: '#C5A059' }
+        },
+        fontFamily: {
+          display: ['"Cormorant Garamond"', 'serif'],
+          sans: ['"Inter"', 'sans-serif']
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-bg text-gray-100 font-sans min-h-screen pb-10">
+
+  <header class="sticky top-0 z-30 bg-bg/80 backdrop-blur-md border-b border-white/5 px-4 pt-4 pb-3">
+    <h1 class="font-display text-2xl font-700 text-gold leading-none">NORMAN · Admin</h1>
+
+    <div class="flex gap-2 mt-4 overflow-x-auto no-scrollbar">
+      <button data-tab="products" class="admin-tab active-tab whitespace-nowrap flex-1 py-2 px-3 rounded-full text-sm font-medium border transition">Товары</button>
+      <button data-tab="orders" class="admin-tab whitespace-nowrap flex-1 py-2 px-3 rounded-full text-sm font-medium border transition">Заказы</button>
+      <button data-tab="promo" class="admin-tab whitespace-nowrap flex-1 py-2 px-3 rounded-full text-sm font-medium border transition">Промокоды</button>
+      <button data-tab="analytics" class="admin-tab whitespace-nowrap flex-1 py-2 px-3 rounded-full text-sm font-medium border transition">Аналитика</button>
+    </div>
+  </header>
+
+  <div id="accessDenied" class="hidden px-4 py-16 text-center text-gray-400">
+    Доступ запрещён. Эта страница доступна только администраторам.
+  </div>
+
+  <main id="adminContent" class="px-4 py-5">
+
+    <!-- ===== PRODUCTS TAB ===== -->
+    <section id="tab-products">
+      <button id="newProductBtn" class="w-full mb-4 py-3 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg font-semibold">
+        + Добавить товар
+      </button>
+      <div id="adminProductList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===== ORDERS TAB ===== -->
+    <section id="tab-orders" class="hidden">
+      <div id="ordersList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===== PROMO CODES TAB ===== -->
+    <section id="tab-promo" class="hidden">
+      <div class="product-card p-4 mb-4">
+        <h3 class="text-sm font-semibold text-gray-300 mb-3">Новый промокод</h3>
+
+        <label class="block text-xs text-gray-400 mb-1">Код</label>
+        <input id="promoCodeInput" type="text" placeholder="NORMAN2026"
+          class="w-full mb-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm uppercase" />
+
+        <label class="block text-xs text-gray-400 mb-1">Тип скидки</label>
+        <select id="promoTypeInput" class="w-full mb-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm">
+          <option value="percent">Процент, %</option>
+          <option value="fixed">Фиксированная сумма, ₽</option>
+        </select>
+
+        <label class="block text-xs text-gray-400 mb-1">Значение скидки</label>
+        <input id="promoValueInput" type="number" placeholder="10"
+          class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm" />
+
+        <button id="promoCreateBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg font-semibold">
+          Создать промокод
+        </button>
+      </div>
+
+      <h3 class="text-sm font-semibold text-gray-300 mb-3">Активные промокоды</h3>
+      <div id="promoList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===== ANALYTICS TAB ===== -->
+    <section id="tab-analytics" class="hidden">
+      <div id="statsCards" class="grid grid-cols-2 gap-3">
+        <p class="col-span-2 text-center text-gray-500 text-sm py-10">Загрузка...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Product form sheet -->
+  <div id="productFormSheet" class="fixed inset-0 z-40 hidden">
+    <div id="productFormOverlay" class="absolute inset-0 bg-black/60"></div>
+    <div id="productFormContent" class="absolute bottom-0 left-0 right-0 max-h-[92vh] bg-bg-soft rounded-t-3xl border-t border-gold/20 overflow-y-auto translate-y-full transition-all duration-300">
+      <div class="sheet-handle"></div>
+      <div class="p-5">
+        <h2 id="formTitle" class="font-display text-2xl font-semibold text-gold mb-4">Новый товар</h2>
+
+        <input type="hidden" id="pfId" />
+
+        <label class="block text-xs text-gray-400 mb-1">Фото товара (до 4 шт.)</label>
+        <div class="mb-4">
+          <div id="pfImagesGrid" class="grid grid-cols-4 gap-2 mb-2"></div>
+          <input id="pfImageInput" type="file" accept="image/*" multiple class="text-xs text-gray-400" />
+          <p class="text-[11px] text-gray-500 mt-1">Первое фото — главное, показывается в каталоге.</p>
+        </div>
+
+        <label class="block text-xs text-gray-400 mb-1">Метка (бейдж)</label>
+        <select id="pfBadge" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm">
+          <option value="">Нет</option>
+          <option value="hit">🔥 Хит</option>
+          <option value="stock">🛡 В наличии</option>
+          <option value="sale">⚡ Скидка</option>
+        </select>
+
+        <label class="block text-xs text-gray-400 mb-1">Название</label>
+        <input id="pfTitle" type="text" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm" />
+
+        <label class="block text-xs text-gray-400 mb-1">Категория</label>
+        <select id="pfCategory" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm">
+          <option value="knives">Ножи</option>
+          <option value="axes">Топоры</option>
+          <option value="swords">Мечи</option>
+        </select>
+
+        <label class="block text-xs text-gray-400 mb-1">Краткое описание</label>
+        <input id="pfSubtitle" type="text" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm" />
+
+        <label class="block text-xs text-gray-400 mb-1">Полное описание</label>
+        <textarea id="pfDescription" rows="3" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm"></textarea>
+
+        <label class="block text-xs text-gray-400 mb-1">В комплект входит (например: Ножны из кожи, сертификат)</label>
+        <textarea id="pfIncludedItems" rows="2" placeholder="Ножны из кожи, сертификат подлинности"
+          class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm"></textarea>
+
+        <label class="block text-xs text-gray-400 mb-1">Цена, ₽</label>
+        <input id="pfPrice" type="number" class="w-full mb-4 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm" />
+
+        <label class="block text-xs text-gray-400 mb-1">Старая цена (необязательно)</label>
+        <input id="pfOldPrice" type="number" placeholder="Для отображения зачёркнутой цены при скидке"
+          class="w-full mb-5 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm" />
+
+        <button id="pfSaveBtn" class="btn-glow w-full mb-2 py-3 rounded-xl bg-gradient-to-r from-gold to-gold-dark text-bg font-semibold">Сохранить</button>
+        <button id="pfDeleteBtn" class="w-full mb-2 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm hidden">Удалить товар</button>
+        <button id="pfCancelBtn" class="w-full mb-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-gray-300">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
